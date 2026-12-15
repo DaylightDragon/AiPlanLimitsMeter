@@ -1,0 +1,39 @@
+# Python bytecode / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+*.spec
+
+# Secrets and local environment files (keep the example template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# Vercel CLI link / local env pulled by CLI
+.vercel/
+
+# Local runtime state of the meter (normally lives in ~/.config/opencode-limits-meter/)
+config.json
+state.json
+models_cache.json
+instance.lock
+*.log
+
+# Local databases / data dumps
+*.db
+*.sqlite
+*.sqlite3
+
+# Editors / OS junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
