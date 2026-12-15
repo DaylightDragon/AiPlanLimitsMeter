@@ -942,15 +942,25 @@ def run_gui(config_path: str | Path | None = None) -> int:
     if _notify_running_instance(server_name):
         return 0
 
+    # QLockFile creates instance.lock inside the config directory; on a fresh
+    # Windows (or Linux) profile that directory does not exist yet, and Qt would
+    # fail with "Got unexpected locking error 3" (ERROR_PATH_NOT_FOUND).
+    cfg_dir = config_dir()
+    try:
+        cfg_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
+
     # Cross-platform guard against duplicate tray icons (also covers the tiny
     # race before QLocalServer starts listening).
-    lock = QLockFile(str(config_dir() / "instance.lock"))
+    lock = QLockFile(str(cfg_dir / "instance.lock"))
     lock.setStaleLockTime(0)
-    if not lock.tryLock(200):
-        return 0
+    locked = lock.tryLock(200)
+    if not locked and lock.error() == QLockFile.LockError.LockFailedError:
+        return 0  # another instance really holds the lock
 
     app = TrayApp(config_path)
-    app._lock = lock
+    app._lock = lock if locked else None
 
     server = QLocalServer(app.app)
     QLocalServer.removeServer(server_name)
